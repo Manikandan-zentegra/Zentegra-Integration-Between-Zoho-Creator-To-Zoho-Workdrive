@@ -1,0 +1,425 @@
+/*
+ * Author       : maniapplicationlogin
+ * Generated on : 27-Apr-2026 17:05:19
+ * Version      : 1.0
+ */
+ application "Workdrive Integration"
+ {
+ 	date format = "dd-MMM-yyyy"
+ 	time zone = "Asia/Kolkata"
+ 	time format = "24-hr"
+
+ 	forms
+	{
+		form Upload
+		{
+			success message = "Data Added Successfully!"
+			Section
+			(
+				type = section
+	 			row = 1
+	 			column = 0   
+				width = medium
+			)
+			File_Name
+			(
+    			type = text
+				displayname = "File Name"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Upload_The_File
+			(
+    			type = upload file
+				displayname = "Upload The File"
+				browse = local_drive
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+	
+			actions
+			{
+				on add
+				{
+					submit
+					(
+   						type = submit
+   						displayname = "Submit"
+					)
+				}
+				on edit
+				{
+					update
+					(
+   						type = submit
+   						displayname = "Update"
+					)
+					cancel
+					(
+   						type = cancel
+   						displayname = "Cancel"
+					)
+				}
+			}
+		}
+	}
+	reports
+	{
+		default list Upload_Report
+		{
+			displayName = "Upload Report"
+			show all rows from Upload    
+			(
+				File_Name as "File Name"
+				Upload_The_File as "Upload The File"
+			)
+		}
+	}
+
+
+
+
+		workflow
+		{
+		form
+		{
+			Integrate_To_Workdrive as "Integrate To Workdrive"
+			{
+				type =  form
+				form = Upload
+
+				record event = on add or edit
+
+				on success
+				{
+					actions 
+					{
+						custom deluge script
+						(
+											// conn = "zoho_workdrive_connection";
+										// if(input.Upload_The_File != null)
+										// {
+										// 	imageFile = input.Upload_The_File;
+										// 	// It is safer to use the system name, but input.File_Name works if it's a string field
+										// 	imageName = input.File_Name;
+										// 	folderID = "2lzjfdfbf1a16029b4606af2476c25543bdcf";
+										// 	// REMOVED QUOTES: The editor should show this in a different color (blue/purple)
+										// 	response = zoho.workdrive.uploadFile(imageFile,folderID,imageName,false,"zoho_workdrive_connection");
+										// 	info "WorkDrive Response: " + response;
+										// }
+										// else
+										// {
+										// 	info "No image was uploaded to the form.";
+										// }
+										// myurl = encodeUrl("book1.pdf");
+										// response = zoho.workdrive.createFolder("Subfolder", "1c77d08266e406315ccf76aef3c68e173434d90c3d4d5cde027f472098803e6d", "zoho_workdrive_connection");
+										// info response;
+										// 1. Get the file and name from your form
+										// 1. Get the file and name from your form
+										if(input.Upload_The_File != null)
+										{
+											uplo = input.Upload_The_File;
+											// FIX: Instead of using input.File_Name, get the actual filename with extension
+											nameWithExtension = uplo;
+											// Your verified folder ID
+											folderID = "p2y3j644982def110474aae277fbb76ac5953";
+											// Use the nameWithExtension variable here
+											response = zoho.workdrive.uploadFile(uplo,folderID,nameWithExtension,false,"zoho_workdrive_connection");
+											info "Upload Response: " + response;
+										}
+						)
+					}
+				}
+
+			}
+		}
+
+
+
+
+
+
+	}
+	share_settings
+	{
+			"Read"
+			{
+				name = "Read"
+				type = Users_Permissions
+				permissions = {Chat:true, Predefined:true, ApiAccess:true, PIIAccess:true, ePHIAccess:true}
+				description = "This profile will have read permission for all components\n"
+			}
+			"Write"
+			{
+				name = "Write"
+				type = Users_Permissions
+				permissions = {Chat:true, Predefined:true, ApiAccess:true, PIIAccess:true, ePHIAccess:true}
+				description = "This profile will have write permission for all components\n"
+			}
+			"Developer"
+			{
+				name = "Developer"
+				type = Developer
+				permissions = {Chat:false, Predefined:true, ApiAccess:true, PIIAccess:true, ePHIAccess:true}
+				description = "Developer Profile\n"
+			}
+			"Administrator"
+			{
+				name = "Administrator"
+				type = Users_Permissions
+				permissions = {Chat:true, Predefined:true, ApiAccess:true, PIIAccess:true, ePHIAccess:true}
+				description = "This profile will have all the permissions.\n"
+			}
+			"Customer"
+			{
+				name = "Customer"
+				type = Customer_Portal
+				permissions = {Chat:true, Predefined:true, ApiAccess:true, PIIAccess:true, ePHIAccess:true}
+				description = "This is the default profile having only add and view permission.\n"
+			}
+			roles
+			{
+				"CEO"
+				{
+					description = "User belonging to this role can access data of all other users."
+				}
+			}
+	}
+
+
+	connections
+	{
+		zoho_workdrive_connection
+		(
+			displayname = "Zoho WorkDrive Connection"
+			auth per env = true
+			connector = zoho_workdrive
+			permissions = {"add_comment","add_members_to_team_folder","all_file_operations","all_organization_operations","create_data_template","create_external_collection","create_group","create_label","create_share_link","create_split_page","create_team_folder","delete_collection","delete_comment","delete_data_template","delete_group","delete_label","delete_member_from_team_folder","delete_team_folder","disable_collection","download_file","enable_collection","get_all_collections","get_all_comments","get_all_team_members","get_file_details","get_group","get_label","get_my_user_details","get_share_link","get_shared_file","get_team_folder","remove_file_access","rename_data_template","rename_file","rename_team_folder","search_file","share_file","update_comment","update_group_name","update_label_name","update_share_link","update_team_name","upload_file"}
+		)
+	}
+	web
+	{
+		forms
+		{
+			form Upload
+			{
+				label placement = left
+			}
+		}
+		reports
+		{
+			report Upload_Report
+			{
+				quickview
+				(
+					layout
+					(
+		 				type = -1
+						datablock1
+						(
+							layout type = -1
+							fields
+							(
+								File_Name as "File Name"
+								Upload_The_File as "Upload The File"
+							)
+						)
+					)
+					menu
+    				(
+    	 				header
+    	 				(
+    		 				Edit 
+    		 				Duplicate 
+    		 				Delete 
+    	 				)
+						record
+						(
+							Edit   	   
+							Duplicate   	   
+							Delete   	   
+    					)
+    				)
+    				action
+    				(
+						on click
+						(
+							View Record   	   
+    					)
+						on right click
+						(
+							Edit   	   
+							Delete   	   
+							Duplicate   	   
+							View Record   	   
+    					)
+     				)
+				)
+
+				detailview
+				(
+					layout
+					(
+		 				type = 1
+						datablock1
+						(
+							layout type = -2
+							fields
+							(
+								File_Name as "File Name"
+								Upload_The_File as "Upload The File"
+							)
+						)
+					)
+					menu
+    				(
+    	 				header
+    	 				(
+    		 				Edit 
+    		 				Duplicate 
+    		 				Delete 
+    	 				)
+    				)
+				)
+			}
+		}
+		menu
+		{
+			space Space
+			{
+				displayname = "Space"
+				icon = "objects-spaceship"
+
+				section Upload
+				{
+					displayname = "Upload"
+					icon = "weather-cloud-13"
+					form  Upload
+					{
+						icon = "weather-cloud-13"
+					}
+					report Upload_Report
+					{
+						icon = "tech-desktop"
+					}
+				}
+				section App_Preferences
+				{
+					displayname = "App Preferences"
+					icon = "design-app"
+					systemcomponent
+					{
+						type = localization
+						displayname = "Language Selection"
+						icon = "education-language"
+					}
+					systemcomponent
+					{
+						type = connection
+						displayname = "Integrations"
+						icon = "tech-2-connection"
+					}
+				}
+				section Approvals
+				{
+					displayname = "Approvals"
+					icon = "ui-2-hourglass"
+					systemcomponent
+					{
+						type = approval
+						approval status = pending
+						displayname = "Pending Tasks"
+						icon = "ui-2-hourglass"
+					}
+					systemcomponent
+					{
+						type = approval
+						approval status = completed
+						displayname = "Completed Tasks"
+						icon = "design-todo"
+					}
+				}
+				section SharedAnalytics_Section
+				{
+					type = shared_user_report_section
+					displayname = "Reports"
+					icon = "business-chart-bar-33"
+				}
+			}
+			preference
+			{
+				icon
+				{
+					style = outline
+				}
+			}
+		}
+		customize
+		{
+			font = "lato"
+			color options
+			{
+				color = "11"
+			}
+			logo
+			{
+				preference = "app_icon"
+				placement = "left"
+			}
+		}
+	}
+	phone
+	{
+		forms
+		{
+			form Upload
+			{
+				label placement = auto
+			}
+		}
+		customize
+		{
+			layout = slidingpane
+			font = "default"
+			style = "3"
+			color options
+			{
+				color = rose
+			}
+			logo
+			{
+				preference = "none"
+			}
+		}
+	}
+	tablet
+	{
+		forms
+		{
+			form Upload
+			{
+				label placement = auto
+			}
+		}
+		customize
+		{
+			layout = slidingpane
+			font = "default"
+			style = "3"
+			color options
+			{
+				color = rose
+			}
+			logo
+			{
+				preference = "none"
+			}
+		}
+	}
+	translation
+{
+{"Language_Settings":{"LANGAGUE_WITH_LOGIN":"browser"}}
+}
+}
